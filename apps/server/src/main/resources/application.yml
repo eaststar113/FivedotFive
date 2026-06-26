@@ -1,0 +1,78 @@
+server:
+  tomcat:
+    # 멀티파트 업로드 중 예외 시 나머지 본문을 삼키지 못하면 연결이 RST 로 끊길 수 있음
+    max-swallow-size: 250MB
+    # 기본 2MB 등으로 남아 있으면 큰 POST 전체가 잘림 (multipart 전체 한도)
+    max-http-form-post-size: 250MB
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 250MB
+  application:
+    name: oh-jjeom-oh
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://oh-jjeom-oh-postgres:5432/oh_jjeom_oh}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:12345678}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+  security:
+    oauth2:
+      client:
+        registration:
+          kakao:
+            client-id: ${KAKAO_CLIENT_ID}
+            client-secret: ${KAKAO_CLIENT_SECRET}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            redirect-uri: "https://fivedotfive.co.kr/api/login/oauth2/code/kakao"
+            scope: profile_nickname, account_email
+            client-name: Kakao
+        provider:
+          kakao:
+            authorization-uri: https://kauth.kakao.com/oauth/authorize
+            token-uri: https://kauth.kakao.com/oauth/token
+            user-info-uri: https://kapi.kakao.com/v2/user/me
+            user-name-attribute: id
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration: 3600000 # 1시간 (ms)
+  refresh-token-expiration: 604800 # 7일 (seconds, Redis용)
+
+app:
+  frontend-url: ${FRONTEND_URL:https://fivedotfive.co.kr}
+
+comment:
+  reveal-at: 2026-05-05T08:00:00  # KST 기준 댓글 내용 공개 시각 (서버는 KST로 실행됨을 전제)
+
+cloud:
+  aws:
+    s3:
+      bucket: ${S3_BUCKET:five-dot-five}
+    region:
+      static: ${AWS_REGION:ap-northeast-2}
+    credentials:
+      access-key: ${AWS_ACCESS_KEY}
+      secret-key: ${AWS_SECRET_KEY}
+
+gms:
+  url: "https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent"
+  key: ""
+  ai-enabled: "${GMS_AI_ENABLED:true}"
+  fallback-on-ai-failure: "${GMS_FALLBACK_ON_AI_FAILURE:false}"

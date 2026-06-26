@@ -1,0 +1,1117 @@
+@import "tailwindcss";
+
+/**
+ * OS 다크 모드 무시 — `dark:` 유틸은 `[data-app-dark-ui]` 루트가 있을 때만 적용되도록 덮어씀.
+ * 해당 속성을 문서에 두지 않으므로 기존 `dark:*` 클래스는 항상 비활성.
+ */
+@custom-variant dark (&:where([data-app-dark-ui], [data-app-dark-ui] *));
+
+@font-face {
+  font-family: "TmoneyRoundWind";
+  src: url("/fonts/TmoneyRoundWindRegular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TmoneyRoundWind";
+  src: url("/fonts/TmoneyRoundWindExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MemomentKkukkukk";
+  src: url("/fonts/MemomentKkukkukk.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ========================
+     Primary (Core UI)
+  ======================== */
+  --color-primary-main: #7B61FF;
+  --color-primary-pressed: #6A52E0;
+  --color-primary-light: #E9E5FF;
+
+  /* ========================
+     Accent (Limited)
+  ======================== */
+  --color-accent-pink: #FFA6C9;
+  --color-accent-mint: #AEE9E1;
+
+  /* ========================
+     Brand
+  ======================== */
+  --color-brand-blue: #7FA8FF;
+  --color-brand-green: #DAF073;
+  --color-brand-coral: #FF8C6E;
+
+  /* ========================
+     Background
+  ======================== */
+  --color-bg-base: #F7F7FB;
+  --color-bg-subtle: #F2F3F7;
+  --color-bg-lavender: #F1EEFF;
+  /** 메인(게스트) 랜딩 등 — 연한 민트 (인트로 연보라와 과하게 튀지 않게) */
+  --color-bg-mint: #eaf6f4;
+  --color-bg-cream: #fdf8f0;
+
+  /** 문서 기본 — body에서 사용 (@theme 순환 참조 방지) */
+  --background: var(--color-bg-base);
+  --foreground: var(--color-text-primary);
+
+  /** 페이지에서 쓰는 포인트 토큰 (@theme 자기참조 제거) */
+  --color-point-blue: var(--color-brand-blue);
+  --color-point-lime: var(--color-brand-green);
+  --color-point-coral: var(--color-brand-coral);
+
+  /* ========================
+     Surface & Border
+  ======================== */
+  --color-surface: #FFFFFF;
+  --color-border: #EAEAF0;
+
+  /* ========================
+     Text
+  ======================== */
+  --color-text-primary: #222222;
+  --color-text-secondary: #666666;
+  --color-text-disabled: #BDBDBD;
+  --color-text-inverse: #FFFFFF;
+  
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
+  /**
+   * 논리 뷰포트가 이보다 좁아지면 레이아웃이 더 줄어들지 않음.
+   * (일반 플로우는 html/body min-width, 고정 전체 화면은 .app-shell-viewport-floor)
+   */
+  --app-min-viewport-width: 360px;
+
+  /** 전역 스크롤바 — 세로 썸(은은), 트랙 투명 */
+  --scrollbar-thumb: rgb(34 34 34 / 0.14);
+  --scrollbar-thumb-hover: rgb(34 34 34 / 0.26);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary-main: var(--color-primary-main);
+  --color-primary-pressed: var(--color-primary-pressed);
+  --color-primary-light: var(--color-primary-light);
+  --color-accent-pink: var(--color-accent-pink);
+  --color-accent-mint: var(--color-accent-mint);
+  --color-brand-blue: var(--color-brand-blue);
+  --color-brand-green: var(--color-brand-green);
+  --color-brand-coral: var(--color-brand-coral);
+  --color-bg-base: var(--color-bg-base);
+  --color-bg-subtle: var(--color-bg-subtle);
+  --color-bg-lavender: var(--color-bg-lavender);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-disabled: var(--color-text-disabled);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-point-blue: var(--color-point-blue);
+  --color-point-lime: var(--color-point-lime);
+  --color-point-coral: var(--color-point-coral);
+  --color-bg-mint: var(--color-bg-mint);
+  --color-bg-cream: var(--color-bg-cream);
+}
+
+/**
+ * 서비스 공통 페이지 배경 — 위시리스트와 동일 (연보라·연하늘 오로라)
+ */
+html,
+body,
+.wishlist-page-root {
+  background:
+    radial-gradient(ellipse 130% 85% at 18% 12%, rgba(214, 236, 255, 0.72) 0%, transparent 58%),
+    radial-gradient(ellipse 95% 75% at 92% 38%, rgba(236, 228, 255, 0.78) 0%, transparent 52%),
+    radial-gradient(ellipse 110% 70% at 42% 95%, rgba(199, 228, 255, 0.42) 0%, transparent 48%),
+    linear-gradient(
+      168deg,
+      #f3f8ff 0%,
+      var(--color-bg-lavender) 36%,
+      #dceeff 68%,
+      #ebe4ff 100%
+    );
+}
+
+/** 공지 상세 등 — 모달 패널을 페이지 오로라와 맞출 때 (`WishlistCenterDialog` panelTone=aurora) */
+.app-dialog-panel-aurora {
+  background:
+    radial-gradient(ellipse 130% 85% at 18% 12%, rgba(214, 236, 255, 0.72) 0%, transparent 58%),
+    radial-gradient(ellipse 95% 75% at 92% 38%, rgba(236, 228, 255, 0.78) 0%, transparent 52%),
+    radial-gradient(ellipse 110% 70% at 42% 95%, rgba(199, 228, 255, 0.42) 0%, transparent 48%),
+    linear-gradient(
+      168deg,
+      #f3f8ff 0%,
+      var(--color-bg-lavender) 36%,
+      #dceeff 68%,
+      #ebe4ff 100%
+    );
+}
+
+/**
+ * `/` 게스트 랜딩: 뷰포트가 앱 최소폭보다 좁을 때 가로 스크롤·캔버스 치우침 방지
+ */
+html:has(.home-guest-landing-shell),
+html:has(.home-guest-landing-shell) body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/**
+ * 게스트 전체 화면 셸 — 기본은 세로 스크롤 허용, 충분한 높이의 데스크톱만 스크롤 제거
+ */
+.home-guest-landing-shell {
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) and (min-height: 720px) {
+  .home-guest-landing-shell {
+    overflow-y: hidden;
+  }
+
+  .main-landing-page-main {
+    overflow-y: hidden;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+}
+
+/**
+ * 메인 랜딩 (`/` 게스트 셸 — `MainLandingContent`)
+ * 다른 페이지는 컴포넌트 옆 `.css` 없이 Tailwind만 쓰므로, 이 화면 전용 규칙은 여기만 둡니다.
+ */
+
+@keyframes main-landing-wordmark-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.main-landing-wordmark-float {
+  animation: main-landing-wordmark-float 2.85s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-landing-wordmark-float {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+/**
+ * 서비스 소개 단계 번호 — color-mix 미지원 브라우저용 고정색 후행 선언으로 폴백.
+ */
+.main-landing-step-num--blue {
+  color: #a3c1ff;
+  color: color-mix(in srgb, var(--color-brand-blue) 72%, white);
+}
+
+.main-landing-step-num--coral {
+  color: #ffae9a;
+  color: color-mix(in srgb, var(--color-brand-coral) 70%, white);
+}
+
+.main-landing-step-num--green {
+  color: #eaf6ae;
+  color: color-mix(in srgb, var(--color-brand-green) 58%, white);
+}
+
+/**
+ * 메인 랜딩 중앙 히어로 이미지 — 가로가 길수록 작게.
+ * min-aspect-ratio 구간별 Tailwind를 쓰면 비율 경계에서 max-height가 단계적으로 바뀌어 덜컥거림 → 연속 보간.
+ * 스포트라이트 슬롯용 이미지는 `.main-landing-spotlight-hero-img`로 별도 규칙(슬롯 높이 contain).
+ */
+.main-landing-hero-img:not(.main-landing-spotlight-hero-img) {
+  height: auto;
+  width: 100%;
+  max-width: min(92vw, 720px);
+  object-fit: contain;
+
+  max-height: min(
+    58dvh,
+    92vw,
+    max(
+      26dvh,
+      calc(58dvh - max(0, min(calc(100dvw / 100dvh), 2) - 1.333) * 42dvh)
+    )
+  );
+}
+
+/**
+ * 스포트라이트 히어로 — 슬롯 높이를 고정해 이미지 비율이 바뀌어도 위·아래 블록이 밀리지 않게 함.
+ */
+.main-landing-spotlight-hero-frame {
+  --ml-spotlight-slot: min(33dvh, 70vw, 308px);
+  width: 100%;
+  max-width: min(92vw, 720px);
+  height: var(--ml-spotlight-slot);
+  min-height: var(--ml-spotlight-slot);
+  max-height: var(--ml-spotlight-slot);
+  display: flex;
+  /* stretch: 자식이 슬롯 높이를 갖게 해 img의 max-height:100%가 유효해짐 (center면 콘텐츠 높이만 잡혀 잘림) */
+  align-items: stretch;
+  justify-content: center;
+  flex-shrink: 0;
+  /* drop-shadow는 박스 밖으로 그려짐 — hidden이면 글로우·하단이 잘림 */
+  overflow: visible;
+}
+
+.main-landing-spotlight-hero-frame > * {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.main-landing-spotlight-hero-frame .main-landing-spotlight-hero-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  flex-shrink: 1;
+  filter: drop-shadow(0 22px 40px rgba(255, 255, 255, 0.5)) drop-shadow(0 10px 24px rgba(255, 255, 255, 0.28));
+}
+
+/* Apple 터치(WebKit) 페인트 경로: img의 filter는 사각으로 잘리기 쉬움 → 라디얼 레이어만 사용 */
+.main-landing-spotlight-hero-frame .main-landing-hero-stack--paint .main-landing-spotlight-hero-img {
+  filter: none;
+}
+
+/**
+ * 좁은 모바일(폴드바깥·344px 등) — 상단 여백
+ */
+@media (max-width: 380px) and (max-height: 900px) {
+  .main-landing-inner {
+    padding-top: max(1.75rem, calc(env(safe-area-inset-top, 0px) + 1.125rem)) !important;
+  }
+}
+
+/**
+ * 데스크톱 — 한 뷰포트 안에 랜딩 전체가 들어가도록 히어로 슬롯·이미지 상한 축소
+ */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .main-landing-inner .main-landing-spotlight-hero-frame {
+    --ml-spotlight-slot: min(34dvh, 380px, calc(100dvh - 17rem));
+    height: var(--ml-spotlight-slot);
+    min-height: var(--ml-spotlight-slot);
+    max-height: var(--ml-spotlight-slot);
+  }
+
+  .main-landing-inner .main-landing-steps {
+    margin-top: 0.5rem;
+  }
+
+  .main-landing-inner .main-landing-cta {
+    margin-top: 0.75rem;
+  }
+}
+
+/**
+ * 오쩜오 히어로 그림자
+ * - 비 Apple 터치: `.main-landing-spotlight-hero-img`에 흰색 drop-shadow.
+ * - Apple 터치: 위 img filter 끔 → `.main-landing-hero-shadow-layer` 라디얼만(사각 클리핑 회피).
+ */
+.main-landing-hero-stack--paint .main-landing-hero-shadow-layer {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(-50%);
+  border-radius: 50%;
+}
+
+.main-landing-hero-stack--paint .main-landing-hero-img {
+  position: relative;
+  z-index: 1;
+}
+
+.main-landing-hero-stack--paint .main-landing-hero-shadow-layer--diffuse {
+  bottom: max(-2%, -8px);
+  width: min(108%, 780px);
+  height: 6rem;
+  max-height: 30vw;
+  background: radial-gradient(
+    ellipse 54% 40% at 50% 56%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.14) 44%,
+    transparent 74%
+  );
+}
+
+.main-landing-hero-stack--paint .main-landing-hero-shadow-layer--mid {
+  bottom: 2%;
+  width: min(96%, 680px);
+  height: 4rem;
+  background: radial-gradient(
+    ellipse 50% 44% at 50% 52%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.2) 48%,
+    transparent 72%
+  );
+}
+
+.main-landing-hero-stack--paint .main-landing-hero-shadow-layer--core {
+  bottom: 5%;
+  width: min(78%, 560px);
+  height: 2.75rem;
+  background: radial-gradient(
+    ellipse 46% 50% at 50% 48%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.28) 52%,
+    transparent 76%
+  );
+}
+
+@media (max-height: 720px) and (max-width: 768px) {
+  .main-landing-inner {
+    /* center 폴백 후 safe center(지원 브라우저): 짧은 모바일에서도 가능하면 세로 중앙, 넘치면 상단 정렬 */
+    justify-content: center;
+    justify-content: safe center;
+  }
+
+  .main-landing-inner .main-landing-wordmark-float {
+    margin-bottom: 0.625rem;
+  }
+
+  .main-landing-inner .main-landing-wordmark-float .main-landing-wordmark-img,
+  .main-landing-inner .main-landing-wordmark-float img {
+    width: min(64vw, 260px);
+  }
+
+  .main-landing-inner > p:first-of-type {
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .main-landing-inner .main-landing-spotlight-hero-frame {
+    --ml-spotlight-slot: min(27dvh, 64vw, 252px);
+    height: var(--ml-spotlight-slot);
+    min-height: var(--ml-spotlight-slot);
+    max-height: var(--ml-spotlight-slot);
+  }
+
+  .main-landing-inner .main-landing-steps {
+    margin-top: 0.5rem;
+  }
+
+  .main-landing-inner .main-landing-steps ol {
+    gap: 0.375rem;
+  }
+
+  .main-landing-inner .main-landing-steps li {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .main-landing-inner .main-landing-step-num--blue,
+  .main-landing-inner .main-landing-step-num--coral,
+  .main-landing-inner .main-landing-step-num--green {
+    font-size: 1.625rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .main-landing-inner .main-landing-steps p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 640px) {
+    .main-landing-inner .main-landing-steps p {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+  }
+
+  .main-landing-inner .main-landing-cta {
+    margin-top: 0.625rem;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-height: 720px) and (min-width: 769px) {
+  .main-landing-inner {
+    justify-content: center;
+  }
+
+  .main-landing-inner .main-landing-spotlight-hero-frame {
+    --ml-spotlight-slot: min(19dvh, 168px, calc(100dvh - 13rem));
+    height: var(--ml-spotlight-slot);
+    min-height: var(--ml-spotlight-slot);
+    max-height: var(--ml-spotlight-slot);
+  }
+
+  .main-landing-inner .main-landing-wordmark-float .main-landing-wordmark-img,
+  .main-landing-inner .main-landing-wordmark-float img {
+    width: min(26vw, 260px);
+  }
+}
+
+@media (max-height: 600px) and (max-width: 768px) {
+  .main-landing-inner .main-landing-spotlight-hero-frame {
+    --ml-spotlight-slot: min(25dvh, 60vw, 228px);
+    height: var(--ml-spotlight-slot);
+    min-height: var(--ml-spotlight-slot);
+    max-height: var(--ml-spotlight-slot);
+  }
+
+  .main-landing-inner .main-landing-wordmark-float .main-landing-wordmark-img,
+  .main-landing-inner .main-landing-wordmark-float img {
+    width: min(58vw, 240px);
+  }
+}
+
+@media (max-height: 520px) and (max-width: 768px) {
+  .main-landing-inner .main-landing-spotlight-hero-frame {
+    --ml-spotlight-slot: min(22dvh, 56vw, 200px);
+    height: var(--ml-spotlight-slot);
+    min-height: var(--ml-spotlight-slot);
+    max-height: var(--ml-spotlight-slot);
+  }
+
+  .main-landing-inner .main-landing-wordmark-float .main-landing-wordmark-img,
+  .main-landing-inner .main-landing-wordmark-float img {
+    width: min(54vw, 220px);
+  }
+}
+
+html {
+  min-width: var(--app-min-viewport-width);
+  overflow-x: auto;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-width: var(--app-min-viewport-width);
+  color: var(--foreground);
+  font-family: "TmoneyRoundWind", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+/**
+ * WebKit 자동완성 — `TextField` 채움 상태와 동일 톤
+ * (배경·테두리만 맞추면 UA 기본 연파랑과 직접 입력 칸이 어긋남)
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(15 23 42);
+  caret-color: rgb(15 23 42);
+  background-color: #faf8ff !important;
+  border-color: rgb(123 97 255 / 0.3) !important;
+  box-shadow: 0 0 0 1000px #faf8ff inset !important;
+}
+
+/**
+ * 전역 스크롤바
+ * - 가로: WebKit 계열에서 스크롤바 높이 0으로 숨김(스크롤/드래그는 유지)
+ * - 세로: 트랙 투명 + 얇은 썸(Firefox는 scrollbar-color, WebKit은 pseudo)
+ * Firefox는 축별로 가로만 숨기는 표준이 없어 thin + 투명 트랙으로 통일
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/**
+ * WebKit: 범용 `::-webkit-scrollbar`에 height를 주면 가로 스크롤바가 같이 두꺼워짐.
+ * 세로만 width 지정 + 가로 pseudo는 별도로 숨김.
+ */
+*::-webkit-scrollbar {
+  width: 6px;
+}
+
+*::-webkit-scrollbar:horizontal {
+  height: 0 !important;
+  display: none !important;
+}
+
+*::-webkit-scrollbar:vertical {
+  width: 6px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track-piece {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/**
+ * 가로 스크롤만 쓰는 줄(스티커 탭, 배경 썸네일 등)
+ * — `@layer utilities` 안보다 여기(비레이어)에 두고 `!important`로 전역 `*` 스크롤 규칙·
+ *   Windows/Chrome 기본 가로 스크롤바(화살표 포함)까지 확실히 비표시
+ */
+.scrollbar-x-none,
+.scrollbar-hidden {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-x-none::-webkit-scrollbar,
+.scrollbar-x-none::-webkit-scrollbar:horizontal,
+.scrollbar-x-none::-webkit-scrollbar:vertical,
+.scrollbar-hidden::-webkit-scrollbar,
+.scrollbar-hidden::-webkit-scrollbar:horizontal,
+.scrollbar-hidden::-webkit-scrollbar:vertical {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+.scrollbar-x-none::-webkit-scrollbar-thumb,
+.scrollbar-x-none::-webkit-scrollbar-track,
+.scrollbar-x-none::-webkit-scrollbar-track-piece,
+.scrollbar-x-none::-webkit-scrollbar-button,
+.scrollbar-x-none::-webkit-scrollbar-corner,
+.scrollbar-hidden::-webkit-scrollbar-thumb,
+.scrollbar-hidden::-webkit-scrollbar-track,
+.scrollbar-hidden::-webkit-scrollbar-track-piece,
+.scrollbar-hidden::-webkit-scrollbar-button,
+.scrollbar-hidden::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/** FAB 스피드 다이얼 — 아래(메인 ＋)에서 위로 하나씩 자라남 */
+@keyframes fab-speed-dial-rise-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.42);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fab-speed-dial-rise-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.55);
+  }
+}
+
+.fab-speed-dial-item {
+  transform-origin: center bottom;
+}
+
+.fab-speed-dial-item--in {
+  animation: fab-speed-dial-rise-in 220ms cubic-bezier(0.22, 1.15, 0.42, 1) both;
+}
+
+.fab-speed-dial-item--out {
+  animation: fab-speed-dial-rise-out 150ms cubic-bezier(0.4, 0, 0.85, 0.2) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-speed-dial-item--in,
+  .fab-speed-dial-item--out {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/**
+ * 배경 선택 시트 — 가로 스크롤만 얇은 브랜드 톤으로 표시 (전역 `*:horizontal` 숨김 override)
+ */
+.wishlist-background-picker-scroll {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgb(123 97 255 / 0.42) transparent !important;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar {
+  width: 0 !important;
+  height: 7px !important;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar:horizontal {
+  height: 7px !important;
+  display: block !important;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar:vertical {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar-track,
+.wishlist-background-picker-scroll::-webkit-scrollbar-track-piece {
+  background: transparent;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar-thumb {
+  background: rgb(123 97 255 / 0.38);
+  border-radius: 9999px;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(123 97 255 / 0.55);
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar-button {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.wishlist-background-picker-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/**
+ * 고정(`position: fixed`)으로 꽉 채우는 화면 — 너비 하한으로 줄바꿈·찌그러짐 방지.
+ * 뷰포트가 min보다 좁으면 문서 가로 스크롤로 전체 폭 유지.
+ */
+.app-shell-viewport-floor {
+  position: fixed;
+  /* 루트 공지 배너(`AppTopNoticeBanner`) 높이만큼 아래에서 시작 — 전체 화면 고정이 배너를 가리지 않음 */
+  top: var(--app-top-banner-h, 0px);
+  left: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  min-width: var(--app-min-viewport-width);
+  width: max(100vw, var(--app-min-viewport-width));
+  height: calc(100dvh - var(--app-top-banner-h, 0px));
+  max-height: calc(100dvh - var(--app-top-banner-h, 0px));
+  max-height: calc(100svh - var(--app-top-banner-h, 0px));
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/** 배너가 노치 영역을 이미 채움 — 고정 셸에서는 중복 safe-area 상단 패딩 제거 */
+html[data-notice-banner-visible] main.wishlist-page-root.app-shell-viewport-floor {
+  padding-top: 0 !important;
+}
+
+/** 위시 `main`만 — 뷰포트 셸 `overflow:hidden`이 스티커·호버 링을 잘라내지 않도록 */
+.wishlist-page-root.app-shell-viewport-floor {
+  overflow: visible;
+}
+
+/**
+ * 위시리스트 루트 — 연보라 + 연하늘 오로라 (보기·꾸미기 공통)
+ */
+.wishlist-page-root {
+  background:
+    radial-gradient(ellipse 130% 85% at 18% 12%, rgba(214, 236, 255, 0.72) 0%, transparent 58%),
+    radial-gradient(ellipse 95% 75% at 92% 38%, rgba(236, 228, 255, 0.78) 0%, transparent 52%),
+    radial-gradient(ellipse 110% 70% at 42% 95%, rgba(199, 228, 255, 0.42) 0%, transparent 48%),
+    linear-gradient(
+      168deg,
+      #f3f8ff 0%,
+      var(--color-bg-lavender) 36%,
+      #dceeff 68%,
+      #ebe4ff 100%
+    );
+}
+
+/**
+ * 내 위시 보드 영역 — 페이지와 같은 오로라 팔레트
+ */
+
+.wishlist-board-frame--decorate {
+  background:
+    radial-gradient(ellipse 115% 80% at 22% 18%, rgba(210, 234, 255, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 72% at 90% 48%, rgba(232, 224, 255, 0.62) 0%, transparent 54%),
+    linear-gradient(
+      168deg,
+      #eef5ff 0%,
+      var(--color-bg-lavender) 50%,
+      #e0ecff 100%
+    );
+}
+
+@layer utilities {
+  .text-h1 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .text-h2 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .text-h3 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .text-body {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .text-body-sm {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .text-button {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .text-caption {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .text-wish-title {
+    font-family: "TmoneyRoundWind", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.045em;
+  }
+
+  /** 위시리스트 보조 타이틀 (필요 시) */
+  .text-wish-title-sm {
+    font-family: "TmoneyRoundWind", sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.38;
+    letter-spacing: 0.045em;
+  }
+
+  .text-wish-body {
+    font-family: "MemomentKkukkukk", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  /** 랭킹 목록 스크롤 상단 도달 시 살짝 튕김 — 키프레임은 레이어 밖 */ 
+  .ranking-list-scroll-bounce {
+    animation: ranking-list-top-bounce 0.48s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+  }
+
+}
+
+@keyframes ranking-list-top-bounce {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  38% {
+    transform: translate3d(0, 7px, 0);
+  }
+  68% {
+    transform: translate3d(0, -3px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranking-list-scroll-bounce {
+    animation: none !important;
+  }
+
+  .ranking-podium-cell-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ranking-crown-wrap {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .ranking-crown-float {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .ranking-crown-img {
+    filter: none !important;
+  }
+
+  .ranking-tab-strip-accent {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: scaleX(1) !important;
+  }
+
+  .ranking-tab-panel-crossfade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ranking-tab-icon-indicator {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/** 랭킹 헤더 — 타이틀 두께감(웨이트 최대 + 미세 테두리 느낌) */
+.ranking-page-title-text {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-shadow:
+    0.55px 0 0 currentColor,
+    -0.55px 0 0 currentColor,
+    0 0.5px 0 currentColor,
+    0 -0.5px 0 currentColor,
+    0.4px 0.4px 0 currentColor,
+    -0.4px -0.4px 0 currentColor,
+    0.4px -0.4px 0 currentColor,
+    -0.4px 0.4px 0 currentColor;
+}
+
+/** 랭킹 헤더 — 괄호만 얇게 */
+.ranking-page-title-paren {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+/** 랭킹 탭 하단 — 연두 + 코랄 믹스 그라데이션 인디케이터 (탭 칸 전체 너비, 셀·하단 보더와 정렬) */
+.ranking-tab-strip-accent {
+  transform-origin: center bottom;
+  background: linear-gradient(
+    90deg,
+    #d8f0e6 0%,
+    #eaf7f1 34%,
+    #faf6f4 58%,
+    #ffe4dc 82%,
+    #ffd4ca 100%
+  );
+  box-shadow: 0 1px 5px rgba(255, 185, 170, 0.18);
+  animation: ranking-tab-accent-pop 0.34s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+
+@keyframes ranking-tab-accent-pop {
+  from {
+    opacity: 0;
+    transform: scaleX(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/** 탭 타이틀 앞 PNG 인디케이터 — 등장 시 페이드인만 (슬라이드 없음) */
+.ranking-tab-icon-indicator {
+  animation: ranking-tab-icon-in 0.28s ease-out both;
+}
+
+@keyframes ranking-tab-icon-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/** 탭 전환 시 4위 이하 목록만 — 부드러운 페이드·살짝 상승 (포디움 제외) */
+.ranking-tab-panel-crossfade {
+  animation: ranking-tab-panel-crossfade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ranking-tab-panel-crossfade {
+  from {
+    opacity: 0.55;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/** 포디움 TOP3 — 순위 순으로 fade-in (라이브러리 없이 CSS만) */
+.ranking-podium-cell-enter {
+  animation: ranking-podium-fade-in 0.55s ease-out both;
+}
+
+.ranking-podium-cell-enter--r1 {
+  animation-delay: 0ms;
+}
+
+.ranking-podium-cell-enter--r2 {
+  animation-delay: 140ms;
+}
+
+.ranking-podium-cell-enter--r3 {
+  animation-delay: 280ms;
+}
+
+@keyframes ranking-podium-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/** 포디움 TOP3 — 글자 뒤 흰색 원형 확산(블러) + 약한 텍스트 대비 */
+.ranking-podium-text-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: min(200px, 168%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side at 50% 48%,
+    rgb(255 255 255 / 0.78) 0%,
+    rgb(255 255 255 / 0.38) 42%,
+    rgb(255 255 255 / 0.1) 68%,
+    transparent 82%
+  );
+  filter: blur(13px);
+  opacity: 0.88;
+}
+
+.ranking-podium-title {
+  text-shadow:
+    0 1px 1px rgb(255 255 255 / 0.95),
+    0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.ranking-podium-value {
+  text-shadow:
+    0 1px 1px rgb(255 255 255 / 0.88),
+    0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+/**
+ * 왕관: 3위 페이드 종료(r3 delay + podium fade 길이) 이후 등장 → 둥실
+ * 포디움 타이밍 변경 시 아래 calc와 --r3 / fade-in duration 을 함께 맞출 것
+ */
+.ranking-crown-wrap {
+  opacity: 0;
+  animation: ranking-crown-reveal 0.4s ease-out calc(280ms + 0.55s) forwards;
+}
+
+/** 왕관 뒤 빛 — 이미지와 같은 요소에서 둥실 애니메이션 */
+.ranking-crown-glow {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 0;
+  width: 104px;
+  height: 64px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 68% at 50% 48%,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.38) 40%,
+    rgba(255, 255, 255, 0.14) 64%,
+    transparent 78%
+  );
+  filter: blur(11px);
+  opacity: 0.78;
+}
+
+/** 왕관 PNG — 가장자리 하이라이트(흰색만) */
+.ranking-crown-img {
+  filter:
+    drop-shadow(0 1px 2px rgb(0 0 0 / 0.12))
+    drop-shadow(0 0 10px rgb(255 255 255 / 0.78))
+    drop-shadow(0 0 20px rgb(255 255 255 / 0.48))
+    drop-shadow(0 0 34px rgb(255 255 255 / 0.22));
+}
+
+.ranking-crown-float {
+  display: block;
+  will-change: transform;
+  animation: ranking-crown-bob 2s ease-in-out infinite;
+  animation-delay: calc(280ms + 0.55s + 0.4s);
+  animation-fill-mode: backwards;
+}
+
+@keyframes ranking-crown-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ranking-crown-bob {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
